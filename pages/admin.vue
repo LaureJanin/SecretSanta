@@ -42,7 +42,7 @@
               <input id="budgetInput" v-model.number="budgetInput" type="number" min="0" max="100000" placeholder="Aucun" />
               <button class="btn-small" @click="handleSaveBudget">Enregistrer</button>
             </div>
-            <div v-if="!hasDrawBeenDone" class="setting-row">
+            <div class="setting-row">
               <label>🔗 Lien d'invitation</label>
               <template v-if="selectedLottery.inviteCode">
                 <input readonly :value="inviteLink" @focus="($event.target as HTMLInputElement).select()" />
