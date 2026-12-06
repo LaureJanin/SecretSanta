@@ -14,9 +14,9 @@
           <span v-if="invite.budget"> · 💶 {{ invite.budget }} € par cadeau</span>
         </p>
 
-        <p v-if="invite.drawDone" class="error-msg">Le tirage a déjà eu lieu : trop tard pour rejoindre cette loterie 😢</p>
+        <p v-if="invite.drawDone" class="join-meta">Le tirage a eu lieu, tu peux te connecter, créer un compte et renseigner des idées de cadeaux 🎁</p>
 
-        <template v-else-if="isAuthenticated">
+        <template v-if="isAuthenticated">
           <button class="join-btn" :disabled="joining" @click="join">
             {{ joining ? 'Les lutins t\'ajoutent au chapeau...' : '🎅 Rejoindre la loterie' }}
           </button>

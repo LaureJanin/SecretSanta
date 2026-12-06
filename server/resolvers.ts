@@ -171,9 +171,6 @@ export const resolvers = {
 
       const lottery = await dbService.getLotteryByInviteCode(code)
       if (!lottery) throw new Error('Lien d\'invitation invalide ou expiré')
-      if (lottery.draws.length > 0) {
-        throw new Error('Le tirage a déjà eu lieu : impossible de rejoindre cette loterie')
-      }
 
       const alreadyIn = lottery.participants.some(p => compareEmails(p.email, user.email))
       if (!alreadyIn) {
