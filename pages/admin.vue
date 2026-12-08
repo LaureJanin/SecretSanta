@@ -115,7 +115,15 @@
               <div v-for="participant in selectedLottery.participants" :key="participant.id" class="participant-card">
                 <div class="participant-info">
                   <h4><span class="avatar">{{ avatarFor(participant.name) }}</span>{{ participant.name }}</h4>
-                  <p v-if="participant.email" class="email">📧 {{ participant.email }}</p>
+                  <form v-if="editingEmailId === participant.id" class="email-edit" @submit.prevent="handleSaveParticipantEmail(participant.id)">
+                    <input v-model="emailDraft" type="email" required maxlength="255" placeholder="email@example.com" aria-label="Nouvel email" />
+                    <button type="submit" class="btn-small">Enregistrer</button>
+                    <button type="button" class="btn-small" @click="editingEmailId = ''">Annuler</button>
+                  </form>
+                  <p v-else class="email">
+                    <template v-if="participant.email">📧 {{ participant.email }}</template>
+                    <button type="button" class="btn-edit-email" title="Modifier l'email" aria-label="Modifier l'email" @click="startEditEmail(participant)">✏️</button>
+                  </p>
                   <span v-if="participant.isActive" class="badge active">✅ Actif</span>
                   <span v-else class="badge inactive">👶 Enfant</span>
                 </div>
@@ -260,6 +268,7 @@ import {
   MY_OWNED_LOTTERIES_QUERY,
   ADD_PARTICIPANT_MUTATION,
   ADD_EXCLUSION_MUTATION,
+  UPDATE_PARTICIPANT_EMAIL_MUTATION,
   DELETE_EXCLUSION_MUTATION,
   PERFORM_DRAW_MUTATION,
   SEND_DRAW_RESULTS_MUTATION,
@@ -330,6 +339,7 @@ const drawsDoneCount = computed(() => {
 
 const { mutate: addParticipant } = useMutation(ADD_PARTICIPANT_MUTATION)
 const { mutate: addExclusion } = useMutation(ADD_EXCLUSION_MUTATION)
+const { mutate: updateParticipantEmail } = useMutation(UPDATE_PARTICIPANT_EMAIL_MUTATION)
 const { mutate: deleteExclusion } = useMutation(DELETE_EXCLUSION_MUTATION)
 const { mutate: performDraw } = useMutation(PERFORM_DRAW_MUTATION)
 const { mutate: sendDrawResults } = useMutation(SEND_DRAW_RESULTS_MUTATION)
@@ -420,6 +430,30 @@ async function handleAddParticipant() {
     success('Un participant de plus dans la hotte ! 🎁')
   } catch (err: unknown) {
     showError('Erreur lors de l\'ajout du participant')
+  }
+}
+
+const editingEmailId = ref('')
+const emailDraft = ref('')
+
+function startEditEmail(participant: ParticipantResponse) {
+  editingEmailId.value = participant.id
+  emailDraft.value = participant.email || ''
+}
+
+async function handleSaveParticipantEmail(participantId: string) {
+  if (!validateEmail(emailDraft.value)) {
+    showError('Format d\'email invalide')
+    return
+  }
+
+  try {
+    await updateParticipantEmail({ participantId, email: emailDraft.value })
+    editingEmailId.value = ''
+    await refetch()
+    success('Adresse mise à jour ✉️')
+  } catch (err: unknown) {
+    showError(err instanceof Error ? err.message : 'Erreur lors de la mise à jour de l\'email')
   }
 }
 
@@ -897,6 +931,27 @@ async function handleSendDrawResults() {
   font-size: var(--font-size-sm);
   color: var(--color-text-light);
   text-align: left;
+}
+
+.btn-edit-email {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0 var(--spacing-xs);
+  cursor: pointer;
+}
+
+.email-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  align-items: center;
+  margin: var(--spacing-xs) 0;
+}
+
+.email-edit input {
+  flex: 1;
+  min-width: 180px;
 }
 
 .badge {

@@ -138,6 +138,32 @@ export class AuthService {
     }
   }
 
+  // Changement de l'email du compte : le mot de passe actuel est exigé
+  async changeEmail(userId: string, newEmail: string, password: string): Promise<void> {
+    const email = newEmail.trim()
+    if (!validateEmail(email)) throw new Error('Format d\'email invalide')
+
+    const user = await dbService.getUserById(userId)
+    if (!user) throw new Error('Utilisateur introuvable')
+
+    const loginKey = `login:${user.email.trim().toLowerCase()}`
+    if (isRateLimited(loginKey, LOGIN_MAX_FAILURES)) {
+      throw new Error('Trop de tentatives. Réessaie dans 15 minutes.')
+    }
+    if (!user.password || !(await bcrypt.compare(password, user.password))) {
+      recordHit(loginKey, LOGIN_WINDOW_MS)
+      throw new Error('Mot de passe incorrect')
+    }
+    clearHits(loginKey)
+
+    if (email.toLowerCase() === user.email.toLowerCase()) return
+
+    const existing = await dbService.getUserByEmail(email)
+    if (existing) throw new Error('Cette adresse est déjà utilisée par un autre compte')
+
+    await dbService.updateUserEmail(user.id, user.email, email)
+  }
+
   // Lien de réinitialisation : le jeton est signé avec le mot de passe actuel,
   // il devient donc invalide dès que le mot de passe change (usage unique).
   async requestPasswordReset(email: string): Promise<void> {

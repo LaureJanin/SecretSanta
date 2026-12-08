@@ -43,6 +43,7 @@
           <NuxtLink to="/my-loteries" @click="closeMenu">Mes loteries</NuxtLink>
           <NuxtLink to="/gift-ideas" @click="closeMenu">Mes idées cadeaux</NuxtLink>
           <NuxtLink to="/admin" @click="closeMenu">Admin</NuxtLink>
+          <NuxtLink to="/account" @click="closeMenu">Mon compte</NuxtLink>
           <button @click="logout" class="btn-logout">Déconnexion</button>
         </template>
         <template v-else>

@@ -33,6 +33,21 @@ class DatabaseService {
     await this.prisma.user.update({ where: { id: userId }, data: { password: hashedPassword } })
   }
 
+  // Change l'email du compte et celui de ses participants (ils sont rattachés au compte par l'email)
+  async updateUserEmail(userId: string, oldEmail: string, newEmail: string) {
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: userId }, data: { email: newEmail } }),
+      this.prisma.participant.updateMany({
+        where: { email: { equals: oldEmail, mode: 'insensitive' } },
+        data: { email: newEmail }
+      })
+    ])
+  }
+
+  async updateParticipantEmail(participantId: string, email: string) {
+    return this.prisma.participant.update({ where: { id: participantId }, data: { email } })
+  }
+
   async createLottery(name: string, year: number, ownerId: string, budget?: number | null) {
     return this.prisma.lottery.create({
       data: { name, year, ownerId, budget: budget ?? null },

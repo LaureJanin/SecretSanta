@@ -196,6 +196,27 @@ export const resolvers = {
       return dbService.createParticipant(lotteryId, name, email || null, isActive)
     },
 
+    updateParticipantEmail: async (_: unknown, { participantId, email }: { participantId: string; email: string }, context: GraphQLContext) => {
+      const user = requireAuth(context.user)
+      const participant = await dbService.getParticipantForRelation(participantId)
+      if (!participant) throw new Error('Participant introuvable')
+      const lottery = await requireOwnership(participant.lotteryId, user.id)
+
+      const newEmail = email.trim()
+      if (!validateEmail(newEmail)) throw new Error('Format d\'email invalide')
+      if (lottery.participants.some(p => p.id !== participantId && compareEmails(p.email, newEmail))) {
+        throw new Error('Un autre participant de cette loterie a déjà cette adresse')
+      }
+
+      return dbService.updateParticipantEmail(participantId, newEmail)
+    },
+
+    updateMyEmail: async (_: unknown, { email, password }: { email: string; password: string }, context: GraphQLContext) => {
+      const user = requireAuth(context.user)
+      await authService.changeEmail(user.id, email, password)
+      return dbService.getUserById(user.id)
+    },
+
     addExclusion: async (_: unknown, { lotteryId, participantId, excludedId }: { lotteryId: string; participantId: string; excludedId: string }, context: GraphQLContext) => {
       const user = requireAuth(context.user)
       await requireOwnership(lotteryId, user.id)

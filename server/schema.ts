@@ -90,6 +90,7 @@ export const typeDefs = `#graphql
     login(email: String!, password: String!): AuthResult!
     requestPasswordReset(email: String!): Boolean!
     resetPassword(token: String!, password: String!): AuthResult!
+    updateMyEmail(email: String!, password: String!): User
     
     # Gestion des loteries (authentification requise)
     createLottery(name: String!, year: Int!, budget: Int): Lottery
@@ -100,6 +101,7 @@ export const typeDefs = `#graphql
     
     # Gestion des participants (authentification requise + propriétaire)
     addParticipant(lotteryId: ID!, name: String!, email: String, isActive: Boolean!): Participant
+    updateParticipantEmail(participantId: ID!, email: String!): Participant
     addExclusion(lotteryId: ID!, participantId: ID!, excludedId: ID!): Exclusion
     deleteExclusion(exclusionId: ID!): Boolean
     performDraw(lotteryId: ID!): [Draw!]!
