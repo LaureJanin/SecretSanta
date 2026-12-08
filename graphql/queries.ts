@@ -53,12 +53,18 @@ mutation AddParticipant($lotteryId: ID!, $name: String!, $email: String, $isActi
   }
 }`
 
-export const UPDATE_PARTICIPANT_EMAIL_MUTATION = gql`
-mutation UpdateParticipantEmail($participantId: ID!, $email: String!) {
-  updateParticipantEmail(participantId: $participantId, email: $email) {
+export const UPDATE_PARTICIPANT_MUTATION = gql`
+mutation UpdateParticipant($participantId: ID!, $name: String!, $email: String) {
+  updateParticipant(participantId: $participantId, name: $name, email: $email) {
     id
+    name
     email
   }
+}`
+
+export const DELETE_PARTICIPANT_MUTATION = gql`
+mutation DeleteParticipant($participantId: ID!) {
+  deleteParticipant(participantId: $participantId)
 }`
 
 export const UPDATE_MY_EMAIL_MUTATION = gql`

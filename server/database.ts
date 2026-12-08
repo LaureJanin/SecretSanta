@@ -44,8 +44,19 @@ class DatabaseService {
     ])
   }
 
-  async updateParticipantEmail(participantId: string, email: string) {
-    return this.prisma.participant.update({ where: { id: participantId }, data: { email } })
+  // Supprime le participant et tout ce qui s'y rattache (le tirage éventuel est géré par l'appelant)
+  async deleteParticipant(participantId: string) {
+    await this.prisma.$transaction([
+      this.prisma.exclusion.deleteMany({ where: { OR: [{ participantId }, { excludedId: participantId }] } }),
+      this.prisma.participantManager.deleteMany({ where: { OR: [{ childId: participantId }, { managerId: participantId }] } }),
+      this.prisma.giftIdea.deleteMany({ where: { participantId } }),
+      this.prisma.participant.delete({ where: { id: participantId } })
+    ])
+    return true
+  }
+
+  async updateParticipant(participantId: string, name: string, email: string | null) {
+    return this.prisma.participant.update({ where: { id: participantId }, data: { name, email } })
   }
 
   async createLottery(name: string, year: number, ownerId: string, budget?: number | null) {

@@ -196,19 +196,37 @@ export const resolvers = {
       return dbService.createParticipant(lotteryId, name, email || null, isActive)
     },
 
-    updateParticipantEmail: async (_: unknown, { participantId, email }: { participantId: string; email: string }, context: GraphQLContext) => {
+    // Si le participant fait partie du tirage, celui-ci n'est plus valide : on l'annule
+    deleteParticipant: async (_: unknown, { participantId }: { participantId: string }, context: GraphQLContext) => {
       const user = requireAuth(context.user)
       const participant = await dbService.getParticipantForRelation(participantId)
       if (!participant) throw new Error('Participant introuvable')
       const lottery = await requireOwnership(participant.lotteryId, user.id)
 
-      const newEmail = email.trim()
-      if (!validateEmail(newEmail)) throw new Error('Format d\'email invalide')
-      if (lottery.participants.some(p => p.id !== participantId && compareEmails(p.email, newEmail))) {
-        throw new Error('Un autre participant de cette loterie a déjà cette adresse')
+      if (lottery.draws.some(d => d.giverId === participantId || d.receiverId === participantId)) {
+        await dbService.clearDraws(lottery.id)
+      }
+      return dbService.deleteParticipant(participantId)
+    },
+
+    updateParticipant: async (_: unknown, { participantId, name, email }: { participantId: string; name: string; email?: string | null }, context: GraphQLContext) => {
+      const user = requireAuth(context.user)
+      const participant = await dbService.getParticipantForRelation(participantId)
+      if (!participant) throw new Error('Participant introuvable')
+      const lottery = await requireOwnership(participant.lotteryId, user.id)
+
+      const newName = name.trim()
+      if (!newName || newName.length > 100) throw new Error('Nom invalide')
+
+      const newEmail = email?.trim() || null
+      if (newEmail) {
+        if (!validateEmail(newEmail)) throw new Error('Format d\'email invalide')
+        if (lottery.participants.some(p => p.id !== participantId && compareEmails(p.email, newEmail))) {
+          throw new Error('Un autre participant de cette loterie a déjà cette adresse')
+        }
       }
 
-      return dbService.updateParticipantEmail(participantId, newEmail)
+      return dbService.updateParticipant(participantId, newName, newEmail)
     },
 
     updateMyEmail: async (_: unknown, { email, password }: { email: string; password: string }, context: GraphQLContext) => {

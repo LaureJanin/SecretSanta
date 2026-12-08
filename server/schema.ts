@@ -101,7 +101,8 @@ export const typeDefs = `#graphql
     
     # Gestion des participants (authentification requise + propriétaire)
     addParticipant(lotteryId: ID!, name: String!, email: String, isActive: Boolean!): Participant
-    updateParticipantEmail(participantId: ID!, email: String!): Participant
+    updateParticipant(participantId: ID!, name: String!, email: String): Participant
+    deleteParticipant(participantId: ID!): Boolean
     addExclusion(lotteryId: ID!, participantId: ID!, excludedId: ID!): Exclusion
     deleteExclusion(exclusionId: ID!): Boolean
     performDraw(lotteryId: ID!): [Draw!]!
